@@ -60,8 +60,10 @@ jobs:
         run: |
           $env:PLAYWRIGHT_BROWSERS_PATH = "$PWD\ms-playwright"
           $env:FRONTEND_DIST = "$PWD\frontend"
+          $outLog = Join-Path $env:TEMP 'ugentix-out.log'
+          $errLog = Join-Path $env:TEMP 'ugentix-err.log'
           $p = Start-Process -FilePath .\ugentix-server.exe -PassThru -WindowStyle Hidden `
-            -RedirectStandardOutput server-out.log -RedirectStandardError server-err.log
+            -RedirectStandardOutput $outLog -RedirectStandardError $errLog
           $ok = $false
           for ($i = 0; $i -lt 45; $i++) {
             Start-Sleep -Seconds 2
@@ -70,12 +72,13 @@ jobs:
           }
           if (-not $ok) {
             Write-Output "health check failed; exited=$($p.HasExited) code=$($p.ExitCode)"
-            if (Test-Path server-out.log) { Write-Output '--- stdout ---'; Get-Content server-out.log -Tail 80 }
-            if (Test-Path server-err.log) { Write-Output '--- stderr ---'; Get-Content server-err.log -Tail 80 }
+            if (Test-Path $outLog) { Write-Output '--- stdout ---'; Get-Content $outLog -Tail 80 }
+            if (Test-Path $errLog) { Write-Output '--- stderr ---'; Get-Content $errLog -Tail 80 }
             throw "health check failed"
           }
           $spa = Invoke-WebRequest -Uri http://127.0.0.1:8000/ -UseBasicParsing -TimeoutSec 5
           Stop-Process -Id $p.Id -Force
+          $p.WaitForExit(15000) | Out-Null
           if ($spa.StatusCode -ne 200) { throw "frontend not served" }
           Write-Output "smoke test passed: API healthy, frontend served"
 
