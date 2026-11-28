@@ -77,8 +77,9 @@ jobs:
             throw "health check failed"
           }
           $spa = Invoke-WebRequest -Uri http://127.0.0.1:8000/ -UseBasicParsing -TimeoutSec 5
-          Stop-Process -Id $p.Id -Force
-          $p.WaitForExit(15000) | Out-Null
+          Get-Process ugentix-server -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep -Seconds 3
+          Remove-Item -Force .\ugentix.db, .\ugentix.db-journal -ErrorAction SilentlyContinue
           if ($spa.StatusCode -ne 200) { throw "frontend not served" }
           Write-Output "smoke test passed: API healthy, frontend served"
 
