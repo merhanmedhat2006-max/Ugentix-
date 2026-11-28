@@ -43,12 +43,15 @@ jobs:
       - name: Assemble the portable folder
         working-directory: ugentix-backend
         run: |
-          mkdir dist\ugentix-windows
-          copy dist\ugentix-server.exe dist\ugentix-windows\
-          xcopy /E /I ..\ugentix-frontend\dist dist\ugentix-windows\frontend
-          xcopy /E /I "$env:USERPROFILE\.cache\ms-playwright" dist\ugentix-windows\ms-playwright
-          copy packaging\ugentix.bat dist\ugentix-windows\
-          copy ..\README-WINDOWS-AR.md dist\ugentix-windows\
+          New-Item -ItemType Directory -Force dist\ugentix-windows | Out-Null
+          Copy-Item dist\ugentix-server.exe dist\ugentix-windows\
+          Copy-Item -Recurse ..\ugentix-frontend\dist dist\ugentix-windows\frontend
+          $pw = Join-Path $env:LOCALAPPDATA 'ms-playwright'
+          if (-not (Test-Path $pw)) { $pw = Join-Path $env:USERPROFILE '.cache\ms-playwright' }
+          if (-not (Test-Path $pw)) { throw "playwright browsers not found" }
+          Copy-Item -Recurse $pw dist\ugentix-windows\ms-playwright
+          Copy-Item packaging\ugentix.bat dist\ugentix-windows\
+          Copy-Item ..\README-WINDOWS-AR.md dist\ugentix-windows\
         shell: pwsh
 
       - name: Smoke test the exe
