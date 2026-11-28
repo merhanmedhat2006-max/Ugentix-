@@ -87,3 +87,11 @@ internal network (SSRF).
 - **Backups are yours**: the database lives in the `pgdata` Docker volume; schedule `pg_dump` as above.
 - Email is not wired: password reset uses the `EXPOSE_RESET_TOKEN` development helper, which the compose file
   keeps off. Until an email service is added, an admin resets passwords in the database.
+
+## Option B: Hugging Face Spaces (free demo)
+
+The repo root has `Dockerfile.spaces`: one container with the frontend, backend and Chromium, using SQLite.
+On huggingface.co: New Space > Docker (blank), upload the repo (or link GitHub), and set these Space secrets:
+`SECRET_KEY`, `GEMINI_API_KEY`, `SIGNUP_INVITE_CODE` (visitors need the code to sign up - keep it on, the
+engine browses arbitrary URLs and spends your Gemini quota). The Space runs on port 7860 automatically.
+Free CPU Spaces sleep when idle and are slower than a VPS; good for a demo link, not for many users.
