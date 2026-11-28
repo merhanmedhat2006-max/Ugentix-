@@ -36,6 +36,7 @@ jobs:
         working-directory: ugentix-backend
         run: >
           pyinstaller --noconfirm --onefile --name ugentix-server
+          --paths .
           --collect-all uvicorn --collect-all fastapi --collect-all starlette
           --collect-submodules app --collect-submodules ai_engine
           packaging/server_entry.py
