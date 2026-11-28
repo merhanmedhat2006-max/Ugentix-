@@ -23,6 +23,27 @@ def _load_dotenv() -> None:
 _load_dotenv()
 
 
+def _point_playwright_at_bundled_browser() -> None:
+    """The shipped Chromium lives in ms-playwright next to the exe. Always use it (override any inherited value),
+    otherwise the frozen Playwright driver looks inside its temp folder and fails with 'Executable doesn't exist'."""
+    base = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path.cwd()
+    for cand in (base / "ms-playwright", Path.cwd() / "ms-playwright"):
+        if cand.is_dir():
+            os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(cand)
+            return
+
+
+_point_playwright_at_bundled_browser()
+
+if "--selftest-browser" in sys.argv:  # used by the build to prove the bundled browser really launches
+    from ai_engine.browser import BrowserSession
+    with BrowserSession(allow_private=True) as b:
+        b.page.goto("data:text/html,<title>ugentix-ok</title><h1>hi</h1>")
+        title = b.page.title()
+    print("SELFTEST_BROWSER_OK", title, flush=True)
+    sys.exit(0 if title == "ugentix-ok" else 1)
+
+
 def _find_frontend() -> "Path | None":
     candidates = []
     env_dir = os.environ.get("FRONTEND_DIST")

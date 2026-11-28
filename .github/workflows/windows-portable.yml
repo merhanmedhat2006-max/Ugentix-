@@ -55,6 +55,16 @@ jobs:
           Copy-Item ..\README-WINDOWS-AR.md dist\ugentix-windows\
         shell: pwsh
 
+      - name: Browser self-test (no env var, different cwd)
+        shell: pwsh
+        run: |
+          Remove-Item Env:PLAYWRIGHT_BROWSERS_PATH -ErrorAction SilentlyContinue
+          $exe = (Resolve-Path ugentix-backend/dist/ugentix-windows/ugentix-server.exe).Path
+          Set-Location $env:TEMP
+          $out = & $exe --selftest-browser 2>&1 | Out-String
+          Write-Output $out
+          if ($LASTEXITCODE -ne 0 -or $out -notmatch 'SELFTEST_BROWSER_OK ugentix-ok') { throw "bundled browser failed to launch" }
+
       - name: Smoke test the exe
         working-directory: ugentix-backend/dist/ugentix-windows
         run: |
